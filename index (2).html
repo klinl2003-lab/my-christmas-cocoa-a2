@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Christmas Cocoa — A2+</title>
+<meta name="claude:search" content="A short interactive English game for A2+ learners where you make hot chocolate step by step: choose milk, chocolate, spices and marshmallows, watch the cup fill, put the recipe in order and read your own cocoa story aloud. Looks like a cosy winter classroom game, similar to a kids’ cooking game.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efe9;--card:#fff;--ink:#3b2418;--muted:#7a6558;--accent:#b3263e;--on:#fff;--ok:#1f7a4d;--okbg:#dff3e6;--bad:#b3263e;--badbg:#fbe3e6;--line:#e6d6ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22140e;--card:#35201a;--ink:#f6efe9;--muted:#c3aa9a;--accent:#e0566c;--okbg:#1b4a35;--badbg:#52222c;--line:#52362b;--ok:#7be0a6;--bad:#ff8fa0}}
+:root[data-theme="dark"]{--bg:#22140e;--card:#35201a;--ink:#f6efe9;--muted:#c3aa9a;--accent:#e0566c;--okbg:#1b4a35;--badbg:#52222c;--line:#52362b;--ok:#7be0a6;--bad:#ff8fa0}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:560px}
+h1,h2{font-family:Fredoka,"Trebuchet MS",sans-serif;margin:0;line-height:1.15}
+h1{font-size:2.4rem}h2{font-size:1.5rem;margin-bottom:6px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;margin-top:12px}
+.top{display:flex;gap:6px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.9rem}
+.dots{display:flex;gap:6px}.dots i{width:24px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--accent)}
+.big{font-size:3rem;text-align:center;letter-spacing:6px}
+.sub{color:var(--muted)}
+.q{font-size:1.15rem;font-weight:600;margin:14px 0}
+.opt,.btn{display:block;width:100%;text-align:left;font:inherit;padding:13px 16px;margin:8px 0;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
+.opt.sel{border-color:var(--accent);background:var(--badbg)}
+.btn{background:var(--accent);border-color:var(--accent);color:var(--on);text-align:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:1.1rem}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{min-height:1.6em;font-weight:600}
+.say{background:var(--okbg);border-radius:14px;padding:14px 16px;margin:12px 0;font-size:1.1rem}
+.seller{background:var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;display:inline-block}
+.cupw{text-align:center;margin:6px 0 10px}.topp{font-size:1.6rem;height:36px;line-height:36px}
+.cup{width:100px;height:84px;margin:0 auto;border:4px solid var(--ink);border-radius:6px 6px 42px 42px;overflow:hidden;display:flex;align-items:flex-end}
+.liq{width:100%;height:85%;transition:background .3s}
+.recipe{background:var(--okbg);border-radius:14px;padding:12px 16px;margin:10px 0;text-align:center;font-weight:600}
+:focus-visible{outline:3px solid #e8b54a;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var QZ=[
+{h:"🎅 Hello!",i:"Teacher: Let’s make hot chocolate! Choose a reply.",q:[
+["“Hi! How’s your day going?”",["I’m go fine.","Not bad, thanks. How about you?","Yes, it is."],1],
+["“Have you ever made hot chocolate from scratch?”",["Yes, I have. It’s easy!","Yes, I make it yesterday.","No, I haven’t never."],0],
+["“Are you ready to start?”",["I ready.","Yes, I’m ready for starting.","Yes, let’s do it!"],2]]},
+{h:"🥄 Kitchen words",i:"Выбери слово по описанию.",q:[
+["Mix a drink with a spoon.",["pour","stir","sprinkle"],1],
+["Put a liquid into a cup.",["pour","boil","melt"],0],
+["Make chocolate soft and liquid with heat.",["melt","freeze","stir"],0],
+["Put small pieces on top.",["boil","pour","sprinkle"],2],
+["A soft, sweet white snack that floats in cocoa.",["cinnamon","marshmallow","oat"],1]]}
+];
+var B=[["milk","🥛"],["oat milk","🌾"],["water","💧"]],
+C=[["milk chocolate","#8a5a3c"],["dark chocolate","#4a2c1c"],["white chocolate","#e9d9b8"]],
+X=[["cinnamon","🌰"],["vanilla","🍦"],["peppermint","🍬"],["a pinch of salt","🧂"]],
+T=[["marshmallows","☁️☁️☁️"],["whipped cream","🍦"],["marshmallows and whipped cream","☁️🍦☁️"]],
+Y=["it’s sweeter","it’s warmer","it reminds me of Christmas"];
+var DM=[
+{t:"1. Choose your base",k:"base",o:B,s:"I’d like to use "},
+{t:"2. Choose your chocolate",k:"choc",o:C,s:"I’d like "},
+{t:"3. Add extras (you can choose more than one)",k:"ex",o:X,s:"I’d like to add ",m:1},
+{t:"4. Choose your topping",k:"top",o:T,s:"I’d like "}];
+var st=0,qi=0,score=0,total=0,done=false,ms=0,sq=0,why=null,P={base:null,choc:null,ex:[],top:null};
+var F=[ask,ask,make,seq,speak,end],A=document.getElementById("app");
+function go(){st++;qi=0;F[st]()}
+function bar(){var d="";for(var k=0;k<5;k++)d+='<i class="'+(k<=st?"on":"")+'"></i>';return '<div class="top"><span>My Christmas Cocoa</span><span class="dots">'+d+'</span></div>'}
+function start(){st=0;qi=0;score=0;total=0;ms=0;sq=0;why=null;P={base:null,choc:null,ex:[],top:null};
+A.innerHTML='<div class="card"><div class="big">🎄☕❄️</div><h1>My Christmas Cocoa</h1><p class="sub">A2+ · 10–15 minutes · English game</p><p>Выбирай ингредиенты, готовь какао шаг за шагом, повторяй рецепт и расскажи о своём какао по-английски.</p><button class="btn" id="go">Start! 🎅</button></div>';
+document.getElementById("go").onclick=function(){F[0]()}}
+function ask(){var s=QZ[st],x=s.q[qi];done=false;
+var h=bar()+'<div class="card"><h2>'+s.h+'</h2><div class="sub">'+s.i+' ('+(qi+1)+'/'+s.q.length+')</div><div class="q">'+(st==0?'<span class="seller">'+x[0]+'</span>':x[0])+'</div>';
+x[1].forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+o+'</button>'});
+h+='<div class="fb" id="fb" aria-live="polite"></div><button class="btn" id="nx" disabled>Next →</button></div>';A.innerHTML=h;
+A.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){if(done)return;done=true;total++;var k=+b.dataset.k,all=A.querySelectorAll(".opt");
+all.forEach(function(o){o.disabled=true});all[x[2]].classList.add("ok");
+if(k===x[2]){score++;fb("✅ Great!")}else{b.classList.add("no");fb("❌ Not quite. Right answer: "+x[1][x[2]])}
+document.getElementById("nx").disabled=false}});
+document.getElementById("nx").onclick=function(){qi++;qi>=s.q.length?go():ask()}}
+function fb(t){document.getElementById("fb").textContent=t}
+function cup(){var c=P.choc===null?"#c9b8aa":C[P.choc][1],t=P.top===null?"":T[P.top][1];
+return '<div class="cupw"><div class="topp">'+t+'</div><div class="cup"><div class="liq" style="background:'+c+'"></div></div></div>'}
+function make(){var d=DM[ms];
+var h=bar()+'<div class="card"><h2>🥛 Make your cocoa</h2><div class="sub">Teacher: What would you like in your hot chocolate?</div>'+cup()+'<div class="q">'+d.t+'</div>';
+d.o.forEach(function(o,k){var on=d.m?P.ex.indexOf(k)>-1:P[d.k]===k;h+='<button class="opt'+(on?" sel":"")+'" data-k="'+k+'">'+o[1]+" "+d.s+o[0]+".</button>"});
+var ok=d.m||P[d.k]!==null;
+h+='<button class="btn" id="nx"'+(ok?"":" disabled")+'>Next →</button></div>';A.innerHTML=h;
+A.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){var k=+b.dataset.k;
+if(d.m){var i=P.ex.indexOf(k);i>-1?P.ex.splice(i,1):P.ex.push(k)}else P[d.k]=k;make()}});
+document.getElementById("nx").onclick=function(){ms++;ms>3?go():make()}}
+var SQ=["Heat the milk gently.","Add the chocolate and extras.","Stir everything well.","Pour it into your cup.","Put the topping on top."],SO=[3,0,4,2,1],got=[];
+function seq(){var h=bar()+'<div class="card"><h2>📋 Put the recipe in order</h2><div class="sub">Нажимай шаги в правильном порядке: от первого к последнему.</div>'+cup()+'<div class="recipe">'+(got.length?got.length+" / 5 ✓":"Which step is first?")+'</div>';
+SO.forEach(function(i){var u=got.indexOf(i)>-1;h+='<button class="opt'+(u?" ok":"")+'" data-i="'+i+'"'+(u?" disabled":"")+'>'+(u?(got.indexOf(i)+1)+". ":"")+SQ[i]+'</button>'});
+h+='<div class="fb" id="fb" aria-live="polite"></div><button class="btn" id="nx"'+(got.length==5?"":" disabled")+'>Next →</button></div>';A.innerHTML=h;
+A.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){var i=+b.dataset.i;total++;
+if(i===got.length){got.push(i);score++;seq()}else{b.classList.add("no");fb("❌ Not this one yet. Think again!")}}});
+document.getElementById("nx").onclick=function(){got=[];go()}}
+function story(){var e=P.ex.map(function(k){return X[k][0]});
+var ex=e.length?"I added "+e.join(e.length>1?" and ":"")+".":"I didn’t add anything extra.";
+return "I made hot chocolate with "+B[P.base][0]+" and "+C[P.choc][0]+". "+ex+" I put "+T[P.top][0]+" on top. It’s delicious!"}
+function speak(){var h=bar()+'<div class="card"><h2>☁️ Say it in English!</h2><div class="sub">Прочитай вслух свой рассказ:</div><div class="say">'+story()+'</div><div class="q">I prefer hot chocolate to coffee because…</div>';
+Y.forEach(function(o,k){h+='<button class="opt'+(why===k?" sel":"")+'" data-k="'+k+'">'+o+'</button>'});
+if(why!==null)h+='<div class="say">I prefer hot chocolate to coffee because '+Y[why]+'.</div><div class="q">One last question: What’s your favourite Christmas drink, and why? Tell your teacher!</div>';
+h+='<button class="btn" id="nx"'+(why===null?" disabled":"")+'>Finish 🎄</button></div>';A.innerHTML=h;
+A.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){why=+b.dataset.k;speak()}});
+document.getElementById("nx").onclick=go}
+function end(){var p=Math.round(score/total*100),s=p>=85?"⭐⭐⭐":p>=60?"⭐⭐":"⭐";
+A.innerHTML='<div class="card"><div class="big">🎄☕🎁</div><h1>Well done!</h1>'+cup()+'<p class="q">Score: '+score+' / '+total+' '+s+'</p><p>'+(p>=85?"You are a Cocoa Star!":p>=60?"Good job! Try once more for three stars.":"Nice try! Play again and beat your score.")+'</p><p>Merry Christmas! Happy New Year! ❤️</p><button class="btn" id="go">Play again ↻</button></div>';document.getElementById("go").onclick=start}
+start();
+</script>
+</body>
+</html>
